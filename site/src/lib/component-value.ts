@@ -163,7 +163,7 @@ export function validateBike(
   let status: ValidationResult['status'] = 'ok';
   if (cv.matched < cv.possible * 0.5) {
     status = 'low_match';
-  } else if (framePremium < 1000) {
+  } else if (framePremium < 900) {
     status = 'over';
   } else if (framePremium > 8500) {
     status = 'under';

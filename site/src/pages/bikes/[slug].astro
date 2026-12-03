@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getBikeBySlug } from '../../lib/db';
+import { getBikeBySlug, brandSlug } from '../../lib/db';
 import { getComponentValues } from '../../lib/component-value';
 import { env } from 'cloudflare:workers';
 
@@ -12,7 +12,14 @@ if (!bike) {
 }
 
 const primaryImage = bike.images.find(i => i.is_primary)?.url || bike.images[0]?.url;
-const title = `${bike.brand} ${bike.model} ${bike.build} — Avinox List`;
+const specBits = [
+  bike.motor,
+  bike.battery_wh ? `${bike.battery_wh}Wh` : null,
+  bike.front_travel_mm && bike.rear_travel_mm ? `${bike.front_travel_mm}/${bike.rear_travel_mm}mm` : null,
+  bike.frame?.match(/carbon/i) ? 'Carbon' : bike.frame?.match(/alloy|alumin/i) ? 'Alloy' : null,
+  bike.weight_kg ? `${bike.weight_kg}kg` : null,
+].filter(Boolean).join(', ');
+const title = `${bike.brand} ${bike.model} ${bike.build}${specBits ? ` (${specBits})` : ''} — Avinox List`;
 const description = `Full specs for the ${bike.brand} ${bike.model} ${bike.build}: ${bike.motor || 'Avinox'} motor, ${bike.battery_wh || '?'}Wh battery, ${bike.frame || ''} frame. ${bike.weight_kg ? bike.weight_kg + 'kg.' : ''}`;
 
 const priceMap: Record<string, { amount: number; source_url: string | null; verified_at: string | null }> = {};
@@ -24,32 +31,50 @@ const currencySymbols: Record<string, string> = { gbp: '£', eur: '€', usd: '$
 const currencyOrder = ['gbp', 'eur', 'usd', 'cad', 'aud'];
 const sortedPrices = Object.entries(priceMap).sort((a, b) => currencyOrder.indexOf(a[0]) - currencyOrder.indexOf(b[0]));
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: `${bike.brand} ${bike.model} ${bike.build}`,
-  brand: { '@type': 'Brand', name: bike.brand },
-  category: 'Electric Mountain Bike',
-  description,
-  image: bike.images.map(i => i.url),
-  offers: bike.prices.map(p => ({
-    '@type': 'Offer',
-    priceCurrency: p.currency.toUpperCase(),
-    price: p.amount.toString(),
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: `${bike.brand} ${bike.model} ${bike.build} — Specs`,
+    description,
     url: `https://avinoxlist.com/bikes/${slug}`,
-    availability: bike.status === 'NEW' ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
-  })),
-};
+    image: bike.images.map(i => i.url),
+    about: {
+      '@type': 'Thing',
+      name: `${bike.brand} ${bike.model} ${bike.build}`,
+      description: `Electric Mountain Bike by ${bike.brand}`,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Avinox List',
+      url: 'https://avinoxlist.com',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://avinoxlist.com/' },
+      { '@type': 'ListItem', position: 2, name: bike.brand, item: `https://avinoxlist.com/brands/${brandSlug(bike.brand)}` },
+      { '@type': 'ListItem', position: 3, name: `${bike.model} ${bike.build}` },
+    ],
+  },
+];
 
-const cv = getComponentValues(bike, 'gbp');
-const cvComponents = [
-  { label: 'Fork', value: bike.fork, est: cv.fork },
-  { label: 'Rear Shock', value: bike.shock, est: cv.shock },
-  { label: 'Drivetrain', value: bike.drivetrain, est: cv.drivetrain },
-  { label: 'Brakes', value: bike.brakes, est: cv.brakes },
-  { label: 'Wheelset', value: bike.wheelset, est: cv.wheelset },
-  { label: 'Dropper', value: bike.dropper, est: cv.dropper },
-].filter(c => c.value);
+const cvCurrencies = ['gbp', 'eur', 'usd'] as const;
+const cvAll = Object.fromEntries(cvCurrencies.map(c => [c, getComponentValues(bike, c)]));
+const cv = cvAll['gbp'];
+const cvSymbols: Record<string, string> = { gbp: '£', eur: '€', usd: '$' };
+const cats = ['fork', 'shock', 'drivetrain', 'brakes', 'wheelset', 'dropper'] as const;
+const catLabels: Record<string, string> = { fork: 'Fork', shock: 'Rear Shock', drivetrain: 'Drivetrain', brakes: 'Brakes', wheelset: 'Wheelset', dropper: 'Dropper' };
+const cvComponents = cats
+  .map(cat => ({
+    label: catLabels[cat],
+    value: bike[cat],
+    est: cv[cat],
+    allEst: Object.fromEntries(cvCurrencies.map(c => [c, cvAll[c][cat]])),
+  }))
+  .filter(c => c.value);
 
 const specs = [
   { label: 'Motor', value: bike.motor },
@@ -77,31 +102,38 @@ const specs = [
   </Fragment>
 
   <div class="max-w-5xl mx-auto px-6 py-8">
-    <a href="/" class="inline-flex items-center gap-1.5 text-sm text-[var(--color-text-3)] hover:text-[var(--color-text)] transition-colors group">
-      <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7" />
-      </svg>
-      Back to all bikes
-    </a>
+    <div class="flex items-center gap-4 text-sm text-[var(--color-text-3)]">
+      <a href="/" class="inline-flex items-center gap-1.5 hover:text-[var(--color-text)] transition-colors group">
+        <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7" />
+        </svg>
+        All bikes
+      </a>
+      <span class="text-[var(--color-border)]">/</span>
+      <a href={`/brands/${brandSlug(bike.brand)}`} class="hover:text-[var(--color-text)] transition-colors">
+        {bike.brand}
+      </a>
+    </div>
 
-    <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-10">
-      <!-- Image Gallery -->
-      <div class="space-y-3">
-        {primaryImage && (
+    <div class={`mt-8 grid grid-cols-1 gap-10 ${primaryImage ? 'lg:grid-cols-2' : ''}`}>
+      <!-- Image Gallery — omitted entirely when the bike has no mirrored photo,
+           so the spec column spans the full width instead of leaving a blank half. -->
+      {primaryImage && (
+        <div class="space-y-3">
           <div class="bg-[var(--color-surface)] rounded-2xl overflow-hidden aspect-[4/3] flex items-center justify-center p-6">
             <img src={primaryImage} alt={`${bike.brand} ${bike.model}`} class="bike-img max-w-full max-h-full object-contain" />
           </div>
-        )}
-        {bike.images.length > 1 && (
-          <div class="grid grid-cols-4 gap-2">
-            {bike.images.slice(0, 4).map(img => (
-              <div class="bg-[var(--color-surface)] rounded-xl overflow-hidden aspect-square flex items-center justify-center p-2 hover:bg-[var(--color-border)] transition-colors cursor-pointer">
-                <img src={img.url} alt={img.alt_text || `${bike.brand} ${bike.model}`} class="bike-img max-w-full max-h-full object-contain" loading="lazy" />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+          {bike.images.length > 1 && (
+            <div class="grid grid-cols-4 gap-2">
+              {bike.images.slice(0, 4).map(img => (
+                <div class="bg-[var(--color-surface)] rounded-xl overflow-hidden aspect-square flex items-center justify-center p-2 hover:bg-[var(--color-border)] transition-colors cursor-pointer">
+                  <img src={img.url} alt={img.alt_text || `${bike.brand} ${bike.model}`} class="bike-img max-w-full max-h-full object-contain" loading="lazy" />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <!-- Info -->
       <div>
@@ -202,10 +234,20 @@ const specs = [
     </section>
 
     {cvComponents.length > 0 && (
-      <section class="mt-10">
+      <section class="mt-10" id="cv-section">
         <h2 class="text-lg font-bold mb-4 flex items-center gap-3">
           Component Value Estimate
           <div class="h-px flex-1 bg-[var(--color-border)]" />
+          <div class="flex gap-1 ml-auto">
+            {cvCurrencies.map(c => (
+              <button
+                data-cv-cur={c}
+                class={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${c === 'gbp' ? 'bg-[var(--color-text)] text-white' : 'bg-[var(--color-surface)] text-[var(--color-text-2)] hover:bg-[var(--color-border)]'}`}
+              >
+                {cvSymbols[c]} {c.toUpperCase()}
+              </button>
+            ))}
+          </div>
         </h2>
         <div class="bg-[var(--color-bg-card)] rounded-2xl border border-[var(--color-border)] overflow-hidden">
           <table class="w-full text-sm">
@@ -214,20 +256,48 @@ const specs = [
                 <tr class={`${i % 2 === 0 ? 'bg-[var(--color-surface)]/40' : ''} ${i < cvComponents.length - 1 ? 'border-b border-[var(--color-border)]/50' : ''}`}>
                   <th class="text-left px-5 py-3.5 font-medium text-[var(--color-text-3)] w-1/5 text-xs uppercase tracking-wider">{c.label}</th>
                   <td class="px-5 py-3.5 text-[var(--color-text)]">{c.value}</td>
-                  <td class="px-5 py-3.5 text-right text-[var(--color-text-2)] tabular-nums">{c.est ? `£${c.est.toLocaleString()}` : '—'}</td>
+                  <td class="px-5 py-3.5 text-right text-[var(--color-text-2)] tabular-nums cv-price" data-prices={JSON.stringify(c.allEst)}>{c.est ? `£${c.est.toLocaleString()}` : '—'}</td>
                 </tr>
               ))}
               <tr class="border-t-2 border-[var(--color-border)] font-bold">
                 <th class="text-left px-5 py-4 text-xs uppercase tracking-wider">Total</th>
                 <td></td>
-                <td class="px-5 py-4 text-right tabular-nums">£{cv.total.toLocaleString()}</td>
+                <td class="px-5 py-4 text-right tabular-nums cv-total" data-totals={JSON.stringify(Object.fromEntries(cvCurrencies.map(c => [c, cvAll[c].total])))}>{cvSymbols['gbp']}{cv.total.toLocaleString()}</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="mt-3 text-[10px] text-[var(--color-text-3)]">
+        <p class="mt-3 text-[10px] text-[var(--color-text-3)]" id="cv-note">
           Approximate aftermarket retail prices (GBP). The difference vs bike price reflects frame, motor, battery, and assembly.
         </p>
+        <script is:inline>
+          (function() {
+            const syms = {gbp:'£',eur:'€',usd:'$'};
+            const labels = {gbp:'GBP',eur:'EUR',usd:'USD'};
+            const btns = document.querySelectorAll('[data-cv-cur]');
+            const fmt = (n) => n.toLocaleString();
+            btns.forEach(btn => {
+              btn.addEventListener('click', () => {
+                const cur = btn.dataset.cvCur;
+                btns.forEach(b => {
+                  b.className = b.dataset.cvCur === cur
+                    ? 'px-3 py-1 rounded-lg text-xs font-medium transition-colors bg-[var(--color-text)] text-white'
+                    : 'px-3 py-1 rounded-lg text-xs font-medium transition-colors bg-[var(--color-surface)] text-[var(--color-text-2)] hover:bg-[var(--color-border)]';
+                });
+                document.querySelectorAll('.cv-price').forEach(td => {
+                  const d = JSON.parse(td.dataset.prices);
+                  td.textContent = d[cur] ? syms[cur] + fmt(d[cur]) : '—';
+                });
+                document.querySelectorAll('.cv-total').forEach(td => {
+                  const t = JSON.parse(td.dataset.totals);
+                  td.textContent = syms[cur] + fmt(t[cur]);
+                });
+                document.getElementById('cv-note').textContent =
+                  'Approximate aftermarket retail prices (' + labels[cur] + '). The difference vs bike price reflects frame, motor, battery, and assembly.';
+              });
+            });
+          })();
+        </script>
       </section>
     )}
   </div>

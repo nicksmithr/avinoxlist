@@ -1,12 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import BikeGrid from '../components/BikeGrid';
-import { getAllBikes } from '../lib/db';
+import { getAllBikes, getAllBrands } from '../lib/db';
 import { env } from 'cloudflare:workers';
 
 const bikes = await getAllBikes(env.DB);
+const brands = await getAllBrands(env.DB);
 
-const totalBrands = new Set(bikes.map(b => b.brand)).size;
+const totalBrands = brands.length;
 ---
 <Base title="Avinox List — Every Avinox e-MTB Build (2026)">
   <header class="px-8 pt-10 pb-6 max-w-7xl mx-auto">
@@ -30,12 +31,32 @@ const totalBrands = new Set(bikes.map(b => b.brand)).size;
       <span class="text-xs text-[var(--color-text-3)]">
         <strong class="text-[var(--color-text)] font-semibold">{totalBrands}</strong> brands
       </span>
+      <span class="w-1 h-1 rounded-full bg-[var(--color-border)]" />
+      <a href="/compare/" class="text-xs text-[var(--color-accent)] font-semibold hover:underline">
+        Compare bikes →
+      </a>
+      <span class="w-1 h-1 rounded-full bg-[var(--color-border)]" />
+      <a href="/value" class="text-xs text-[var(--color-accent)] font-semibold hover:underline">
+        Component value table →
+      </a>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-8 pb-16">
     <BikeGrid client:load bikes={bikes} />
   </main>
+
+  <section class="max-w-7xl mx-auto px-8 pb-12">
+    <h2 class="text-sm font-semibold text-[var(--color-text-3)] uppercase tracking-wider mb-4">Browse by Brand</h2>
+    <div class="flex flex-wrap gap-2">
+      {brands.map(b => (
+        <a href={`/brands/${b.slug}`}
+          class="px-3 py-1.5 rounded-lg text-sm bg-[var(--color-surface)] text-[var(--color-text-2)] hover:bg-[var(--color-border)] hover:text-[var(--color-text)] transition-colors">
+          {b.brand} <span class="text-[var(--color-text-3)]">({b.count})</span>
+        </a>
+      ))}
+    </div>
+  </section>
 
   <footer class="border-t border-[var(--color-border)] py-8 px-8 max-w-7xl mx-auto">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

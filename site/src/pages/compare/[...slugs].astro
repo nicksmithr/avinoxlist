@@ -29,6 +29,21 @@ if (rawPath && rawPath.includes('-vs-')) {
   if (!bike1 || !bike2) {
     return Astro.redirect('/compare/');
   }
+} else {
+  // "Compare with..." deep links from the static index arrive as
+  // /compare/?bike1=<slug>[&bike2=<slug>] and preselect the dropdowns.
+  const valid = new Set(allBikes.map(b => b.slug));
+  const q1 = Astro.url.searchParams.get('bike1') ?? '';
+  const q2 = Astro.url.searchParams.get('bike2') ?? '';
+
+  if (valid.has(q1)) slug1 = q1;
+  if (valid.has(q2) && q2 !== slug1) slug2 = q2;
+
+  // Both sides supplied: send the visitor straight to the canonical comparison.
+  if (slug1 && slug2) {
+    const [a, b] = slug1 < slug2 ? [slug1, slug2] : [slug2, slug1];
+    return Astro.redirect(`/compare/${a}-vs-${b}`, 301);
+  }
 }
 
 function bikeLabel(b: BikeWithRelations): string {
@@ -52,23 +67,38 @@ if (hasBikes) {
   description = `Side-by-side comparison of ${l1} and ${l2}. Motor, suspension, drivetrain, brakes, weight, prices, and component value analysis.`;
 }
 
-const cv1 = bike1 ? getComponentValues(bike1, 'gbp') : null;
-const cv2 = bike2 ? getComponentValues(bike2, 'gbp') : null;
+const cvCurrencies = ['gbp', 'eur', 'usd'] as const;
+const cvAll1 = bike1 ? Object.fromEntries(cvCurrencies.map(c => [c, getComponentValues(bike1, c)])) : null;
+const cvAll2 = bike2 ? Object.fromEntries(cvCurrencies.map(c => [c, getComponentValues(bike2, c)])) : null;
+const cv1 = cvAll1?.gbp ?? null;
+const cv2 = cvAll2?.gbp ?? null;
 
 const currencySymbols: Record<string, string> = { gbp: '£', eur: '€', usd: '$', cad: 'C$', aud: 'A$' };
 const currencyOrder = ['gbp', 'eur', 'usd', 'cad', 'aud'];
+const cvSymbols: Record<string, string> = { gbp: '£', eur: '€', usd: '$' };
 
-const jsonLd = hasBikes ? {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  name: title,
-  description,
-  url: `https://avinoxlist.com/compare/${slug1}-vs-${slug2}`,
-  about: [
-    { '@type': 'Product', name: bikeLabel(bike1!), url: `https://avinoxlist.com/bikes/${slug1}` },
-    { '@type': 'Product', name: bikeLabel(bike2!), url: `https://avinoxlist.com/bikes/${slug2}` },
-  ],
-} : null;
+const jsonLd = hasBikes ? [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: `https://avinoxlist.com/compare/${slug1}-vs-${slug2}`,
+    about: [
+      { '@type': 'Thing', name: bikeLabel(bike1!), url: `https://avinoxlist.com/bikes/${slug1}` },
+      { '@type': 'Thing', name: bikeLabel(bike2!), url: `https://avinoxlist.com/bikes/${slug2}` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://avinoxlist.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Compare', item: 'https://avinoxlist.com/compare/' },
+      { '@type': 'ListItem', position: 3, name: `${bikeLabel(bike1!)} vs ${bikeLabel(bike2!)}` },
+    ],
+  },
+] : null;
 
 interface SpecRow {
   label: string;
@@ -90,14 +120,17 @@ const specs: SpecRow[] = hasBikes ? [
   { label: 'Weight', v1: bike1!.weight_kg ? `${bike1!.weight_kg}kg` : null, v2: bike2!.weight_kg ? `${bike2!.weight_kg}kg` : null, highlight: 'lower' },
 ] : [];
 
-const componentSpecs: { label: string; v1: string | null; v2: string | null; cv1: number | null; cv2: number | null }[] = hasBikes ? [
-  { label: 'Fork', v1: bike1!.fork, v2: bike2!.fork, cv1: cv1!.fork, cv2: cv2!.fork },
-  { label: 'Rear Shock', v1: bike1!.shock, v2: bike2!.shock, cv1: cv1!.shock, cv2: cv2!.shock },
-  { label: 'Drivetrain', v1: bike1!.drivetrain, v2: bike2!.drivetrain, cv1: cv1!.drivetrain, cv2: cv2!.drivetrain },
-  { label: 'Brakes', v1: bike1!.brakes, v2: bike2!.brakes, cv1: cv1!.brakes, cv2: cv2!.brakes },
-  { label: 'Wheelset', v1: bike1!.wheelset, v2: bike2!.wheelset, cv1: cv1!.wheelset, cv2: cv2!.wheelset },
-  { label: 'Dropper', v1: bike1!.dropper, v2: bike2!.dropper, cv1: cv1!.dropper, cv2: cv2!.dropper },
-] : [];
+const cats = ['fork', 'shock', 'drivetrain', 'brakes', 'wheelset', 'dropper'] as const;
+const catLabels: Record<string, string> = { fork: 'Fork', shock: 'Rear Shock', drivetrain: 'Drivetrain', brakes: 'Brakes', wheelset: 'Wheelset', dropper: 'Dropper' };
+const componentSpecs = hasBikes ? cats.map(cat => ({
+  label: catLabels[cat],
+  v1: bike1![cat],
+  v2: bike2![cat],
+  cv1: cv1![cat],
+  cv2: cv2![cat],
+  cv1All: Object.fromEntries(cvCurrencies.map(c => [c, cvAll1![c][cat]])),
+  cv2All: Object.fromEntries(cvCurrencies.map(c => [c, cvAll2![c][cat]])),
+})) : [];
 
 const img1 = bike1?.images.find(i => i.is_primary)?.url || bike1?.images[0]?.url;
 const img2 = bike2?.images.find(i => i.is_primary)?.url || bike2?.images[0]?.url;
@@ -126,7 +159,7 @@ function betterClass(v1: string | null, v2: string | null, mode: 'lower' | 'high
     </Fragment>
   )}
 
-  <div class="max-w-6xl mx-auto px-6 py-8">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
     <a href="/" class="inline-flex items-center gap-1.5 text-sm text-[var(--color-text-3)] hover:text-[var(--color-text)] transition-colors group">
       <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7" />
@@ -134,12 +167,11 @@ function betterClass(v1: string | null, v2: string | null, mode: 'lower' | 'high
       Back to all bikes
     </a>
 
-    <h1 class="text-3xl font-black mt-6 tracking-tight">
+    <h1 class="text-2xl sm:text-3xl font-black mt-5 sm:mt-6 tracking-tight">
       Compare<span class="text-[var(--color-accent)]">/</span>bikes
     </h1>
     <p class="text-sm text-[var(--color-text-2)] mt-1">Side-by-side specs and component value breakdown</p>
 
-    <!-- Bike Selectors -->
     <BikeCompare
       client:load
       allBikes={allBikes}
@@ -148,54 +180,47 @@ function betterClass(v1: string | null, v2: string | null, mode: 'lower' | 'high
     />
 
     {hasBikes && (
-      <div class="mt-8">
-        <!-- Bike Images -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <a href={`/bikes/${slug1}`} class="block bg-[var(--color-surface)] rounded-2xl overflow-hidden aspect-[4/3] flex items-center justify-center p-6 hover:ring-2 hover:ring-[var(--color-accent)] transition-all">
-            {img1 && <img src={img1} alt={bikeLabel(bike1!)} class="bike-img max-w-full max-h-full object-contain" />}
-          </a>
-          <a href={`/bikes/${slug2}`} class="block bg-[var(--color-surface)] rounded-2xl overflow-hidden aspect-[4/3] flex items-center justify-center p-6 hover:ring-2 hover:ring-[var(--color-accent)] transition-all">
-            {img2 && <img src={img2} alt={bikeLabel(bike2!)} class="bike-img max-w-full max-h-full object-contain" />}
-          </a>
+      <div class="mt-6 sm:mt-8">
+
+        {/* ── Bike headers: images + prices, always side-by-side ── */}
+        <div class="grid grid-cols-2 gap-3 sm:gap-6 mb-6 sm:mb-8">
+          {[
+            { bike: bike1!, slug: slug1, img: img1 },
+            { bike: bike2!, slug: slug2, img: img2 },
+          ].map(({ bike, slug: s, img }) => (
+            <div>
+              <a href={`/bikes/${s}`} class="block bg-[var(--color-surface)] rounded-xl sm:rounded-2xl overflow-hidden aspect-[4/3] flex items-center justify-center p-3 sm:p-6 hover:ring-2 hover:ring-[var(--color-accent)] transition-all">
+                {img && <img src={img} alt={bikeLabel(bike)} class="bike-img max-w-full max-h-full object-contain" />}
+              </a>
+              <a href={`/bikes/${s}`} class="block mt-2 hover:text-[var(--color-accent)] transition-colors">
+                <p class="text-[10px] uppercase tracking-[0.15em] text-[var(--color-text-3)] font-medium">{bike.brand}</p>
+                <p class="text-sm sm:text-base font-bold leading-tight truncate">{bike.model}</p>
+                <p class="text-xs text-[var(--color-text-2)] truncate">{bike.build}</p>
+              </a>
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                {currencyOrder.map(cur => {
+                  const amt = getPrice(bike, cur);
+                  return amt ? (
+                    <div class="bg-[var(--color-surface)] rounded-lg px-2 py-1 sm:px-3 sm:py-2">
+                      <span class="text-sm sm:text-lg font-bold">{currencySymbols[cur]}{amt.toLocaleString()}</span>
+                      <span class="text-[9px] sm:text-[10px] text-[var(--color-text-3)] ml-0.5 uppercase">{cur}</span>
+                    </div>
+                  ) : null;
+                })}
+              </div>
+            </div>
+          ))}
         </div>
 
-        <!-- Prices -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div>
-            <div class="flex flex-wrap gap-2">
-              {currencyOrder.map(cur => {
-                const amt = getPrice(bike1!, cur);
-                return amt ? (
-                  <div class="bg-[var(--color-surface)] rounded-xl px-3 py-2">
-                    <span class="text-lg font-bold">{currencySymbols[cur]}{amt.toLocaleString()}</span>
-                    <span class="text-[10px] text-[var(--color-text-3)] ml-1 uppercase">{cur}</span>
-                  </div>
-                ) : null;
-              })}
-            </div>
-          </div>
-          <div>
-            <div class="flex flex-wrap gap-2">
-              {currencyOrder.map(cur => {
-                const amt = getPrice(bike2!, cur);
-                return amt ? (
-                  <div class="bg-[var(--color-surface)] rounded-xl px-3 py-2">
-                    <span class="text-lg font-bold">{currencySymbols[cur]}{amt.toLocaleString()}</span>
-                    <span class="text-[10px] text-[var(--color-text-3)] ml-1 uppercase">{cur}</span>
-                  </div>
-                ) : null;
-              })}
-            </div>
-          </div>
-        </div>
-
-        <!-- Spec Comparison Table -->
+        {/* ── Key Specs ── */}
         <section>
-          <h2 class="text-lg font-bold mb-4 flex items-center gap-3">
+          <h2 class="text-base sm:text-lg font-bold mb-3 sm:mb-4 flex items-center gap-3">
             Key Specs
             <div class="h-px flex-1 bg-[var(--color-border)]" />
           </h2>
-          <div class="bg-[var(--color-bg-card)] rounded-2xl border border-[var(--color-border)] overflow-hidden">
+
+          {/* Desktop: table */}
+          <div class="hidden sm:block bg-[var(--color-bg-card)] rounded-2xl border border-[var(--color-border)] overflow-hidden">
             <table class="w-full text-sm">
               <thead>
                 <tr class="border-b border-[var(--color-border)]">
@@ -219,15 +244,40 @@ function betterClass(v1: string | null, v2: string | null, mode: 'lower' | 'high
               </tbody>
             </table>
           </div>
+
+          {/* Mobile: stacked rows */}
+          <div class="sm:hidden space-y-2">
+            {specs.map((s) => (
+              <div class="bg-[var(--color-bg-card)] rounded-xl border border-[var(--color-border)] px-3 py-2.5">
+                <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--color-text-3)] font-medium mb-1.5">{s.label}</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class={`text-sm ${betterClass(s.v1, s.v2, s.highlight, 1)}`}>{s.v1 || '—'}</div>
+                  <div class={`text-sm ${betterClass(s.v1, s.v2, s.highlight, 2)}`}>{s.v2 || '—'}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
 
-        <!-- Component Value Table -->
-        <section class="mt-10">
-          <h2 class="text-lg font-bold mb-4 flex items-center gap-3">
-            Components &amp; Estimated Value
-            <div class="h-px flex-1 bg-[var(--color-border)]" />
+        {/* ── Component Values ── */}
+        <section class="mt-8 sm:mt-10" id="cv-section">
+          <h2 class="text-base sm:text-lg font-bold mb-3 sm:mb-4 flex items-center gap-2 sm:gap-3 flex-wrap">
+            <span class="whitespace-nowrap">Components &amp; Value</span>
+            <div class="h-px flex-1 bg-[var(--color-border)] hidden sm:block" />
+            <div class="flex gap-1 ml-auto">
+              {cvCurrencies.map(c => (
+                <button
+                  data-cv-cur={c}
+                  class={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-colors ${c === 'gbp' ? 'bg-[var(--color-text)] text-white' : 'bg-[var(--color-surface)] text-[var(--color-text-2)] hover:bg-[var(--color-border)]'}`}
+                >
+                  {cvSymbols[c]} {c.toUpperCase()}
+                </button>
+              ))}
+            </div>
           </h2>
-          <div class="bg-[var(--color-bg-card)] rounded-2xl border border-[var(--color-border)] overflow-hidden">
+
+          {/* Desktop: 5-col table */}
+          <div class="hidden sm:block bg-[var(--color-bg-card)] rounded-2xl border border-[var(--color-border)] overflow-hidden">
             <table class="w-full text-sm">
               <thead>
                 <tr class="border-b border-[var(--color-border)]">
@@ -243,24 +293,84 @@ function betterClass(v1: string | null, v2: string | null, mode: 'lower' | 'high
                   <tr class={`${i % 2 === 0 ? 'bg-[var(--color-surface)]/40' : ''} border-b border-[var(--color-border)]/50`}>
                     <td class="px-4 py-3 font-medium text-[var(--color-text-3)] text-xs uppercase tracking-wider">{s.label}</td>
                     <td class="px-4 py-3 text-xs leading-relaxed">{s.v1 || '—'}</td>
-                    <td class="px-4 py-3 text-right text-xs text-[var(--color-text-2)]">{s.cv1 ? `£${s.cv1.toLocaleString()}` : '—'}</td>
+                    <td class="px-4 py-3 text-right text-xs text-[var(--color-text-2)] cv-price" data-cv1={JSON.stringify(s.cv1All)}>{s.cv1 ? `£${s.cv1.toLocaleString()}` : '—'}</td>
                     <td class="px-4 py-3 text-xs leading-relaxed">{s.v2 || '—'}</td>
-                    <td class="px-4 py-3 text-right text-xs text-[var(--color-text-2)]">{s.cv2 ? `£${s.cv2.toLocaleString()}` : '—'}</td>
+                    <td class="px-4 py-3 text-right text-xs text-[var(--color-text-2)] cv-price" data-cv2={JSON.stringify(s.cv2All)}>{s.cv2 ? `£${s.cv2.toLocaleString()}` : '—'}</td>
                   </tr>
                 ))}
                 <tr class="border-t-2 border-[var(--color-border)] font-bold">
-                  <td class="px-4 py-4 text-xs uppercase tracking-wider">Total CV</td>
+                  <td class="px-4 py-4 text-xs uppercase tracking-wider">Total Component Value</td>
                   <td class="px-4 py-4"></td>
-                  <td class="px-4 py-4 text-right text-sm">£{cv1!.total.toLocaleString()}</td>
+                  <td class="px-4 py-4 text-right text-sm cv-total" data-totals1={JSON.stringify(Object.fromEntries(cvCurrencies.map(c => [c, cvAll1![c].total])))}>{cvSymbols['gbp']}{cv1!.total.toLocaleString()}</td>
                   <td class="px-4 py-4"></td>
-                  <td class="px-4 py-4 text-right text-sm">£{cv2!.total.toLocaleString()}</td>
+                  <td class="px-4 py-4 text-right text-sm cv-total" data-totals2={JSON.stringify(Object.fromEntries(cvCurrencies.map(c => [c, cvAll2![c].total])))}>{cvSymbols['gbp']}{cv2!.total.toLocaleString()}</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p class="mt-3 text-[10px] text-[var(--color-text-3)]">
+
+          {/* Mobile: card per component */}
+          <div class="sm:hidden space-y-2">
+            {componentSpecs.map((s) => (
+              <div class="bg-[var(--color-bg-card)] rounded-xl border border-[var(--color-border)] px-3 py-2.5">
+                <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--color-text-3)] font-medium mb-2">{s.label}</div>
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                  <div>
+                    <div class="text-[11px] leading-snug text-[var(--color-text)]">{s.v1 || '—'}</div>
+                    <div class="text-xs font-semibold text-[var(--color-text-2)] cv-price" data-cv1={JSON.stringify(s.cv1All)}>{s.cv1 ? `£${s.cv1.toLocaleString()}` : '—'}</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] leading-snug text-[var(--color-text)]">{s.v2 || '—'}</div>
+                    <div class="text-xs font-semibold text-[var(--color-text-2)] cv-price" data-cv2={JSON.stringify(s.cv2All)}>{s.cv2 ? `£${s.cv2.toLocaleString()}` : '—'}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {/* Mobile total */}
+            <div class="bg-[var(--color-bg-card)] rounded-xl border-2 border-[var(--color-border)] px-3 py-3">
+              <div class="text-[10px] uppercase tracking-[0.12em] text-[var(--color-text-3)] font-medium mb-1.5">Total Component Value</div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="text-base font-bold cv-total" data-totals1={JSON.stringify(Object.fromEntries(cvCurrencies.map(c => [c, cvAll1![c].total])))}>{cvSymbols['gbp']}{cv1!.total.toLocaleString()}</div>
+                <div class="text-base font-bold cv-total" data-totals2={JSON.stringify(Object.fromEntries(cvCurrencies.map(c => [c, cvAll2![c].total])))}>{cvSymbols['gbp']}{cv2!.total.toLocaleString()}</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-3 text-[10px] text-[var(--color-text-3)]" id="cv-note">
             Component values are approximate aftermarket retail prices (GBP). The difference between bike price and component value reflects the frame, motor, battery, and assembly premium.
           </p>
+          <script is:inline>
+            (function() {
+              var syms = {gbp:'£',eur:'€',usd:'$'};
+              var labels = {gbp:'GBP',eur:'EUR',usd:'USD'};
+              var btns = document.querySelectorAll('[data-cv-cur]');
+              var fmt = function(n) { return n.toLocaleString(); };
+              btns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                  var cur = btn.dataset.cvCur;
+                  btns.forEach(function(b) {
+                    b.className = b.dataset.cvCur === cur
+                      ? 'px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-colors bg-[var(--color-text)] text-white'
+                      : 'px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-colors bg-[var(--color-surface)] text-[var(--color-text-2)] hover:bg-[var(--color-border)]';
+                  });
+                  document.querySelectorAll('.cv-price').forEach(function(td) {
+                    var d1 = td.dataset.cv1 ? JSON.parse(td.dataset.cv1) : null;
+                    var d2 = td.dataset.cv2 ? JSON.parse(td.dataset.cv2) : null;
+                    var d = d1 || d2;
+                    td.textContent = d && d[cur] ? syms[cur] + fmt(d[cur]) : '—';
+                  });
+                  document.querySelectorAll('.cv-total').forEach(function(td) {
+                    var t1 = td.dataset.totals1 ? JSON.parse(td.dataset.totals1) : null;
+                    var t2 = td.dataset.totals2 ? JSON.parse(td.dataset.totals2) : null;
+                    var t = t1 || t2;
+                    td.textContent = t ? syms[cur] + fmt(t[cur]) : '—';
+                  });
+                  document.getElementById('cv-note').textContent =
+                    'Component values are approximate aftermarket retail prices (' + labels[cur] + '). The difference between bike price and component value reflects the frame, motor, battery, and assembly premium.';
+                });
+              });
+            })();
+          </script>
         </section>
       </div>
     )}

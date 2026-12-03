@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro';
+import BikeGrid from '../../components/BikeGrid';
+import { getAllBikes, getAllBrands, brandSlug } from '../../lib/db';
+import { env } from 'cloudflare:workers';
+
+const { brand: brandParam } = Astro.params;
+
+const allBikes = await getAllBikes(env.DB);
+const brands = await getAllBrands(env.DB);
+
+const brandInfo = brands.find(b => b.slug === brandParam);
+if (!brandInfo) {
+  return Astro.redirect('/');
+}
+
+const bikes = allBikes.filter(b => b.brand === brandInfo.brand);
+const brandName = brandInfo.brand;
+const country = brandInfo.country;
+
+const motors = [...new Set(bikes.map(b => b.motor).filter(Boolean))];
+const frames = [...new Set(bikes.map(b => {
+  const f = (b.frame || '').toLowerCase();
+  return f.includes('carbon') ? 'Carbon' : f.includes('alloy') || f.includes('alumin') ? 'Alloy' : null;
+}).filter(Boolean))];
+const batteryRange = bikes.filter(b => b.battery_wh).map(b => b.battery_wh!);
+const minBattery = Math.min(...batteryRange);
+const maxBattery = Math.max(...batteryRange);
+const batteryStr = minBattery === maxBattery ? `${minBattery}Wh` : `${minBattery}–${maxBattery}Wh`;
+
+const title = `${brandName} Avinox Bikes — ${bikes.length === 1 ? '1 Build' : `All ${bikes.length} Builds`} | Avinox List`;
+const description = `All ${bikes.length} ${brandName} e-MTB builds with Shimano Avinox motors. ${motors.join(' & ')} motors, ${frames.join(' & ').toLowerCase()} frames, ${batteryStr} batteries. Specs, prices, and component values.`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${brandName} Avinox Bikes`,
+    description,
+    url: `https://avinoxlist.com/brands/${brandParam}`,
+    publisher: {
+      '@type': 'Organization',
+      name: 'Avinox List',
+      url: 'https://avinoxlist.com',
+    },
+    numberOfItems: bikes.length,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://avinoxlist.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Brands', item: 'https://avinoxlist.com/' },
+      { '@type': 'ListItem', position: 3, name: brandName },
+    ],
+  },
+];
+---
+<Base title={title} description={description} canonical={`https://avinoxlist.com/brands/${brandParam}`}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <div class="max-w-7xl mx-auto px-8 pt-10 pb-16">
+    <a href="/" class="inline-flex items-center gap-1.5 text-sm text-[var(--color-text-3)] hover:text-[var(--color-text)] transition-colors group">
+      <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7" />
+      </svg>
+      All bikes
+    </a>
+
+    <header class="mt-6 mb-8">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="h-px flex-1 bg-[var(--color-border)]" />
+        {country && <p class="text-[10px] uppercase tracking-[0.2em] text-[var(--color-text-3)] font-medium">{country}</p>}
+        <div class="h-px flex-1 bg-[var(--color-border)]" />
+      </div>
+      <h1 class="text-4xl md:text-6xl font-black tracking-tight">
+        {brandName}<span class="text-[var(--color-accent)]"> Avinox</span>
+      </h1>
+      <p class="mt-3 text-[var(--color-text-2)] max-w-lg text-[15px] leading-relaxed">
+        Every {brandName} e-MTB with Shimano Avinox — {bikes.length} {bikes.length === 1 ? 'build' : 'builds'} with full specs and real prices.
+      </p>
+      <div class="mt-3 flex flex-wrap items-center gap-4">
+        <span class="text-xs text-[var(--color-text-3)]">
+          <strong class="text-[var(--color-text)] font-semibold">{bikes.length}</strong> {bikes.length === 1 ? 'build' : 'builds'}
+        </span>
+        {motors.length > 0 && (
+          <>
+            <span class="w-1 h-1 rounded-full bg-[var(--color-border)]" />
+            <span class="text-xs text-[var(--color-text-3)]">{motors.join(', ')}</span>
+          </>
+        )}
+        {batteryRange.length > 0 && (
+          <>
+            <span class="w-1 h-1 rounded-full bg-[var(--color-border)]" />
+            <span class="text-xs text-[var(--color-text-3)]">{batteryStr}</span>
+          </>
+        )}
+        <span class="w-1 h-1 rounded-full bg-[var(--color-border)]" />
+        <a href="/compare/" class="text-xs text-[var(--color-accent)] font-semibold hover:underline">
+          Compare bikes →
+        </a>
+      </div>
+    </header>
+
+    <BikeGrid client:load bikes={bikes} />
+
+    <!-- Other brands -->
+    <section class="mt-16 pt-8 border-t border-[var(--color-border)]">
+      <h2 class="text-sm font-semibold text-[var(--color-text-3)] uppercase tracking-wider mb-4">Other Avinox Brands</h2>
+      <div class="flex flex-wrap gap-2">
+        {brands.filter(b => b.slug !== brandParam).map(b => (
+          <a href={`/brands/${b.slug}`}
+            class="px-3 py-1.5 rounded-lg text-sm bg-[var(--color-surface)] text-[var(--color-text-2)] hover:bg-[var(--color-border)] hover:text-[var(--color-text)] transition-colors">
+            {b.brand} <span class="text-[var(--color-text-3)]">({b.count})</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <footer class="border-t border-[var(--color-border)] py-8 px-8 max-w-7xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <p class="text-xs text-[var(--color-text-3)] leading-relaxed max-w-lg">
+        Independently compiled from manufacturer pages, press releases and review-site measurements.
+        Pricing in pre-order may shift.
+      </p>
+      <a href="https://wise.com/gb/currency-converter/" target="_blank" rel="noopener"
+        class="text-xs text-[var(--color-text-3)] hover:text-[var(--color-accent)] transition-colors whitespace-nowrap">
+        Verify prices before purchase ↗
+      </a>
+    </div>
+  </footer>
+</Base>

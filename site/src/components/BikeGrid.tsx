@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef, Fragment } from 'react';
 import type { BikeListItem } from '../lib/types';
 
 interface Props {
@@ -7,6 +7,42 @@ interface Props {
 
 const CURRENCY_SYM: Record<string, string> = { gbp: '£', eur: '€', usd: '$', cad: 'C$', aud: 'A$' };
 const EUR_RATES: Record<string, number> = { eur: 1, gbp: 0.845, usd: 1.08, cad: 1.50, aud: 1.68 };
+
+const ADSENSE_CLIENT = 'ca-pub-2670533340941484';
+const AD_SLOT = '2026879561';
+const AD_LAYOUT_KEY = '-6t+ed+2i-1n-4w';
+const AD_INTERVAL = 8;
+
+declare global {
+  interface Window { adsbygoogle?: unknown[]; }
+}
+
+function AdCard() {
+  const pushed = useRef(false);
+  useEffect(() => {
+    if (pushed.current) return;
+    pushed.current = true;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {}
+  }, []);
+  return (
+    <div class="block bg-[var(--color-bg-card)] rounded-2xl border border-[var(--color-border)] overflow-hidden">
+      <div class="px-4 pt-3 flex items-center justify-between">
+        <span class="text-[10px] font-semibold text-[var(--color-text-3)] uppercase tracking-wider">Sponsored</span>
+        <span class="text-[9px] text-[var(--color-text-3)]">Ad</span>
+      </div>
+      <ins
+        class="adsbygoogle"
+        style={{ display: 'block', minHeight: '260px' }}
+        data-ad-format="fluid"
+        data-ad-layout-key={AD_LAYOUT_KEY}
+        data-ad-client={ADSENSE_CLIENT}
+        data-ad-slot={AD_SLOT}
+      />
+    </div>
+  );
+}
 
 function convert(amount: number, from: string, to: string): number {
   const inEur = amount / EUR_RATES[from];
@@ -147,11 +183,12 @@ export default function BikeGrid({ bikes }: Props) {
 
       {/* Grid */}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-        {filtered.map(bike => {
+        {filtered.map((bike, idx) => {
           const price = pickPrice(bike.prices, currency);
+          const showAd = (idx + 1) % AD_INTERVAL === 0 && idx !== filtered.length - 1;
           return (
+            <Fragment key={bike.id}>
             <a
-              key={bike.id}
               href={`/bikes/${bike.slug}`}
               class="group block bg-[var(--color-bg-card)] rounded-2xl border border-[var(--color-border)] overflow-hidden hover:border-[var(--color-text-3)] hover:shadow-lg hover:shadow-black/5 transition-all duration-200"
             >
@@ -195,6 +232,8 @@ export default function BikeGrid({ bikes }: Props) {
                 </div>
               </div>
             </a>
+            {showAd && <AdCard key={`ad-${idx}`} />}
+            </Fragment>
           );
         })}
       </div>

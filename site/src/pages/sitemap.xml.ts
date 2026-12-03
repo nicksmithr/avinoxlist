@@ -1,25 +1,29 @@
 import type { APIRoute } from 'astro';
-import { getAllBikeOptions } from '../lib/db';
+import { getAllBikeOptions, getAllBrands } from '../lib/db';
 import { env } from 'cloudflare:workers';
 
 export const GET: APIRoute = async () => {
   const bikes = await getAllBikeOptions(env.DB);
+  const brands = await getAllBrands(env.DB);
   const base = 'https://avinoxlist.com';
+  const today = new Date().toISOString().slice(0, 10);
 
-  const urls: string[] = [];
+  interface SitemapEntry { loc: string; changefreq: string; priority: string }
+  const entries: SitemapEntry[] = [];
 
-  // Homepage
-  urls.push(base + '/');
+  entries.push({ loc: base + '/', changefreq: 'daily', priority: '1.0' });
 
-  // Individual bike pages
-  for (const b of bikes) {
-    urls.push(`${base}/bikes/${b.slug}`);
+  for (const brand of brands) {
+    entries.push({ loc: `${base}/brands/${brand.slug}`, changefreq: 'weekly', priority: '0.8' });
   }
 
-  // Compare landing
-  urls.push(`${base}/compare/`);
+  for (const b of bikes) {
+    entries.push({ loc: `${base}/bikes/${b.slug}`, changefreq: 'weekly', priority: '0.8' });
+  }
 
-  // Same-brand comparisons (all pairs within each brand)
+  entries.push({ loc: `${base}/compare/`, changefreq: 'weekly', priority: '0.7' });
+  entries.push({ loc: `${base}/value`, changefreq: 'weekly', priority: '0.7' });
+
   const byBrand: Record<string, typeof bikes> = {};
   for (const b of bikes) {
     (byBrand[b.brand] ??= []).push(b);
@@ -30,14 +34,19 @@ export const GET: APIRoute = async () => {
         const [a, b] = brandBikes[i].slug < brandBikes[j].slug
           ? [brandBikes[i].slug, brandBikes[j].slug]
           : [brandBikes[j].slug, brandBikes[i].slug];
-        urls.push(`${base}/compare/${a}-vs-${b}`);
+        entries.push({ loc: `${base}/compare/${a}-vs-${b}`, changefreq: 'monthly', priority: '0.5' });
       }
     }
   }
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}
+${entries.map(e => `  <url>
+    <loc>${e.loc}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${e.changefreq}</changefreq>
+    <priority>${e.priority}</priority>
+  </url>`).join('\n')}
 </urlset>`;
 
   return new Response(xml, {

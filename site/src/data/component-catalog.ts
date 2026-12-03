@@ -20,16 +20,16 @@ export type ComponentCategory = keyof ComponentCatalog;
 // Sources: manufacturer sites, chain reaction, bike-discount.de, worldwide cyclery.
 export const catalog: ComponentCatalog = {
   fork: {
-    // FOX Podium Factory (USD fork, top tier)
-    "FOX Podium Factory": { gbp: 1450, eur: 1650, usd: 1800 },
-    // FOX 38 Factory GRIP X2 (Kashima)
-    "FOX 38 Factory": { gbp: 1050, eur: 1200, usd: 1300 },
+    // FOX Podium Factory (USD fork, top tier) — $2,199 at Worldwide Cyclery
+    "FOX Podium Factory": { gbp: 1750, eur: 2000, usd: 2200 },
+    // FOX 38 Factory GRIP X2 (Kashima) — $1,249-1,369
+    "FOX 38 Factory": { gbp: 1100, eur: 1250, usd: 1370 },
     // FOX 38 Performance
     "FOX 38 Performance": { gbp: 700, eur: 800, usd: 870 },
     // FOX 38 (unspecified tier, assume Performance)
     "FOX 38": { gbp: 700, eur: 800, usd: 870 },
-    // FOX 36 Factory GRIP X2
-    "FOX 36 Factory": { gbp: 950, eur: 1090, usd: 1180 },
+    // FOX 36 Factory GRIP X2 — $1,070 at Worldwide Cyclery
+    "FOX 36 Factory": { gbp: 880, eur: 1000, usd: 1070 },
     // FOX 36 Performance
     "FOX 36 Performance": { gbp: 620, eur: 710, usd: 770 },
     // FOX 36 (unspecified, assume Performance)
@@ -48,26 +48,34 @@ export const catalog: ComponentCatalog = {
     "FOX AWL HD": { gbp: 600, eur: 680, usd: 740 },
     // FOX AWL HD Sport
     "FOX AWL HD Sport": { gbp: 480, eur: 550, usd: 600 },
-    // FOX Podium AM upside-down
-    "FOX Podium AM": { gbp: 1350, eur: 1540, usd: 1670 },
-    // RockShox ZEB Ultimate
-    "RockShox ZEB Ultimate": { gbp: 850, eur: 970, usd: 1050 },
-    // RockShox ZEB Select+
-    "RockShox ZEB Select+": { gbp: 580, eur: 660, usd: 720 },
-    // RockShox ZEB Select
-    "RockShox ZEB Select": { gbp: 480, eur: 550, usd: 600 },
-    // RockShox ZEB (base)
-    "RockShox ZEB": { gbp: 400, eur: 460, usd: 500 },
-    // RockShox Lyrik Ultimate
-    "RockShox Lyrik Ultimate": { gbp: 780, eur: 890, usd: 970 },
-    // RockShox Lyrik Select+
-    "RockShox Lyrik Select+": { gbp: 520, eur: 600, usd: 650 },
-    // RockShox Lyrik Select
-    "RockShox Lyrik Select": { gbp: 430, eur: 490, usd: 530 },
-    // RockShox Lyrik (base)
-    "RockShox Lyrik": { gbp: 380, eur: 430, usd: 470 },
+    // FOX Podium AM upside-down — likely OE-only, estimated below Factory
+    "FOX Podium AM": { gbp: 1500, eur: 1700, usd: 1850 },
+    // RockShox ZEB Ultimate — $1,159+ at Worldwide Cyclery
+    "RockShox ZEB Ultimate": { gbp: 950, eur: 1080, usd: 1160 },
+    // RockShox ZEB Select+ — ZEB Select is $989 retail
+    "RockShox ZEB Select+": { gbp: 810, eur: 920, usd: 990 },
+    // RockShox ZEB Select — RRP ~£750
+    "RockShox ZEB Select": { gbp: 620, eur: 710, usd: 770 },
+    // RockShox ZEB (base) — RRP ~£600
+    "RockShox ZEB": { gbp: 520, eur: 600, usd: 650 },
+    // RockShox Lyrik Ultimate — RRP ~£950
+    "RockShox Lyrik Ultimate": { gbp: 880, eur: 1000, usd: 1080 },
+    // RockShox Lyrik Select+ — RRP ~£800
+    "RockShox Lyrik Select+": { gbp: 680, eur: 780, usd: 840 },
+    // RockShox Lyrik Select — RRP ~£700
+    "RockShox Lyrik Select": { gbp: 580, eur: 660, usd: 720 },
+    // RockShox Lyrik (base) — RRP ~£550
+    "RockShox Lyrik": { gbp: 480, eur: 550, usd: 600 },
     // RockShox Domain Gold R (entry enduro)
     "RockShox Domain": { gbp: 350, eur: 400, usd: 430 },
+    // RockShox Psylo Gold RC (35mm e-MTB fork) — ~$630 MSRP
+    "RockShox Psylo Gold": { gbp: 500, eur: 580, usd: 630 },
+    // RockShox Psylo Silver — ~$450 MSRP
+    "RockShox Psylo Silver": { gbp: 380, eur: 440, usd: 470 },
+    // Öhlins RXF38 M.3 Air — ~$1,450
+    "Öhlins RXF38": { gbp: 1200, eur: 1350, usd: 1450 },
+    // SR Suntour (budget OE e-MTB fork)
+    "SR Suntour": { gbp: 300, eur: 350, usd: 380 },
     // Generic/Configurable
     "_default": { gbp: 600, eur: 690, usd: 750 },
   },
@@ -77,14 +85,14 @@ export const catalog: ComponentCatalog = {
     "FOX Float X2 Factory": { gbp: 650, eur: 740, usd: 800 },
     // FOX Float X2 (Performance/unspecified)
     "FOX Float X2": { gbp: 480, eur: 550, usd: 600 },
-    // FOX Float X Factory
-    "FOX Float X Factory": { gbp: 500, eur: 570, usd: 620 },
+    // FOX Float X Factory — $679 at Worldwide Cyclery
+    "FOX Float X Factory": { gbp: 560, eur: 630, usd: 680 },
     // FOX Float X Performance
     "FOX Float X Performance": { gbp: 380, eur: 430, usd: 470 },
     // FOX Float X (unspecified)
     "FOX Float X": { gbp: 380, eur: 430, usd: 470 },
-    // FOX Float X Live Valve Neo
-    "FOX Float X Live Valve": { gbp: 700, eur: 800, usd: 870 },
+    // FOX Float X Live Valve Neo — electronic active suspension, £1200+
+    "FOX Float X Live Valve": { gbp: 1200, eur: 1370, usd: 1480 },
     // FOX Float X Rhythm
     "FOX Float X Rhythm": { gbp: 300, eur: 340, usd: 370 },
     // FOX Float Performance (non-X)
@@ -110,45 +118,51 @@ export const catalog: ComponentCatalog = {
     // RockShox Deluxe Select
     "RockShox Deluxe Select": { gbp: 250, eur: 290, usd: 310 },
     // RockShox Vivid Ultimate
-    "RockShox Vivid Ultimate": { gbp: 580, eur: 660, usd: 720 },
+    "RockShox Vivid Ultimate": { gbp: 780, eur: 860, usd: 850 },
     // RockShox Vivid Coil
     "RockShox Vivid Coil": { gbp: 420, eur: 480, usd: 520 },
     // RockShox Vivid Air Select+
     "RockShox Vivid Air Select+": { gbp: 380, eur: 430, usd: 470 },
     // RockShox Vivid Select Air
     "RockShox Vivid Select": { gbp: 350, eur: 400, usd: 430 },
+    // RockShox Deluxe (base tier)
+    "RockShox Deluxe": { gbp: 200, eur: 230, usd: 250 },
+    // Öhlins TTX2 Air — ~$870
+    "Öhlins TTX": { gbp: 700, eur: 800, usd: 870 },
+    // SR Suntour EdgeX (budget OE)
+    "SR Suntour": { gbp: 150, eur: 170, usd: 190 },
     "_default": { gbp: 350, eur: 400, usd: 430 },
   },
 
   drivetrain: {
-    // SRAM XX Eagle AXS T-Type (top tier wireless)
-    "SRAM XX AXS": { gbp: 2200, eur: 2500, usd: 2700 },
-    // SRAM XX/S1000 hybrid
-    "SRAM XX S1000": { gbp: 2000, eur: 2280, usd: 2470 },
-    // SRAM X0 Eagle AXS T-Type
-    "SRAM X0 AXS": { gbp: 1500, eur: 1710, usd: 1850 },
-    // SRAM S1000 Eagle AXS Transmission
-    "SRAM S1000 AXS": { gbp: 1350, eur: 1540, usd: 1670 },
-    // SRAM GX Eagle AXS T-Type
-    "SRAM GX AXS": { gbp: 1050, eur: 1200, usd: 1300 },
-    // SRAM Eagle 90 T-Type (mechanical, mid-range)
-    "SRAM Eagle 90": { gbp: 550, eur: 630, usd: 680 },
+    // SRAM XX Eagle AXS T-Type — $2,299 at Worldwide Cyclery
+    "SRAM XX AXS": { gbp: 1900, eur: 2150, usd: 2300 },
+    // SRAM XX/S1000 hybrid — XX derailleur + OE-only S1000 cassette/crank
+    "SRAM XX S1000": { gbp: 1150, eur: 1300, usd: 1400 },
+    // SRAM X0 Eagle AXS T-Type — $1,759 at Worldwide Cyclery
+    "SRAM X0 AXS": { gbp: 1450, eur: 1650, usd: 1760 },
+    // SRAM S1000 Eagle AXS Transmission (OE-only, no retail MSRP — estimated equivalent value)
+    "SRAM S1000 AXS": { gbp: 650, eur: 740, usd: 800 },
+    // SRAM GX Eagle AXS T-Type — $1,199 at Worldwide Cyclery
+    "SRAM GX AXS": { gbp: 990, eur: 1130, usd: 1200 },
+    // SRAM Eagle 90 T-Type (mechanical, mid-range) — $735 at Worldwide Cyclery
+    "SRAM Eagle 90": { gbp: 610, eur: 690, usd: 735 },
     // SRAM Eagle 70 T-Type (mechanical, entry)
     "SRAM Eagle 70": { gbp: 380, eur: 430, usd: 470 },
     // SRAM mech AXS (mixed wireless/mechanical)
     "SRAM mech AXS": { gbp: 700, eur: 800, usd: 870 },
     // SRAM mech T-Type (mechanical T-Type unspecified)
     "SRAM mech": { gbp: 450, eur: 510, usd: 560 },
-    // SRAM AXS (unspecified wireless)
-    "SRAM AXS": { gbp: 1200, eur: 1370, usd: 1480 },
+    // SRAM AXS (unspecified wireless — fallback, pitched at GX level)
+    "SRAM AXS": { gbp: 990, eur: 1130, usd: 1200 },
     // Shimano XTR Di2 (electronic top tier)
     "Shimano XTR Di2": { gbp: 2100, eur: 2400, usd: 2600 },
     // Shimano XTR (mechanical)
     "Shimano XTR": { gbp: 1200, eur: 1370, usd: 1480 },
     // Shimano XT Di2
     "Shimano XT Di2": { gbp: 1400, eur: 1600, usd: 1730 },
-    // Shimano XT (mechanical 12sp)
-    "Shimano XT": { gbp: 550, eur: 630, usd: 680 },
+    // Shimano XT (mechanical 12sp full groupset, no brakes) — street ~£550-650
+    "Shimano XT": { gbp: 580, eur: 660, usd: 720 },
     // Shimano XT LinkGlide
     "Shimano XT LinkGlide": { gbp: 480, eur: 550, usd: 600 },
     // Shimano Deore (12sp mechanical)
@@ -161,52 +175,64 @@ export const catalog: ComponentCatalog = {
   },
 
   brakes: {
-    // SRAM Maven Ultimate (top tier, 4-pot)
-    "SRAM Maven Ultimate": { gbp: 380, eur: 430, usd: 470 },
-    // SRAM Maven Silver
-    "SRAM Maven Silver": { gbp: 280, eur: 320, usd: 350 },
-    // SRAM Maven Base
-    "SRAM Maven Base": { gbp: 200, eur: 230, usd: 250 },
-    // SRAM Maven (unspecified)
-    "SRAM Maven": { gbp: 220, eur: 250, usd: 270 },
-    // SRAM DB8 Stealth
-    "SRAM DB8": { gbp: 160, eur: 180, usd: 200 },
-    // SRAM DB4
-    "SRAM DB4": { gbp: 120, eur: 140, usd: 150 },
-    // Shimano XTR 4-pot
-    "Shimano XTR": { gbp: 400, eur: 460, usd: 500 },
-    // Shimano XT 4-pot
-    "Shimano XT": { gbp: 220, eur: 250, usd: 270 },
-    // Shimano Deore 4-pot
-    "Shimano Deore": { gbp: 120, eur: 140, usd: 150 },
-    // Shimano MT520
-    "Shimano MT520": { gbp: 130, eur: 150, usd: 160 },
-    // Magura Gustav Pro
+    // SRAM Maven Ultimate (pair) — $299/brake = ~$600 pair
+    "SRAM Maven Ultimate": { gbp: 490, eur: 560, usd: 600 },
+    // SRAM Maven Silver (pair) — $265/brake = ~$530 pair
+    "SRAM Maven Silver": { gbp: 430, eur: 490, usd: 530 },
+    // SRAM Maven Base/Bronze (pair) — OE-focused, estimated ~$360 pair
+    "SRAM Maven Base": { gbp: 290, eur: 330, usd: 360 },
+    // SRAM Maven (unspecified, assume Silver pair)
+    "SRAM Maven": { gbp: 430, eur: 490, usd: 530 },
+    // SRAM DB8 Stealth (pair)
+    "SRAM DB8": { gbp: 250, eur: 290, usd: 310 },
+    // SRAM DB4 (pair)
+    "SRAM DB4": { gbp: 190, eur: 220, usd: 240 },
+    // Shimano XTR 4-pot (pair)
+    "Shimano XTR": { gbp: 550, eur: 630, usd: 680 },
+    // Shimano XT 4-pot (pair)
+    "Shimano XT": { gbp: 320, eur: 370, usd: 400 },
+    // Shimano Deore 4-pot (pair)
+    "Shimano Deore": { gbp: 180, eur: 210, usd: 230 },
+    // Shimano MT520 (pair)
+    "Shimano MT520": { gbp: 200, eur: 230, usd: 250 },
+    // Magura Gustav Pro (pair)
     "Magura Gustav Pro": { gbp: 350, eur: 400, usd: 430 },
-    // Magura MT5
-    "Magura MT5": { gbp: 180, eur: 210, usd: 230 },
-    // Magura MT7 Pro
-    "Magura MT7 Pro": { gbp: 300, eur: 340, usd: 370 },
-    // TRP DHR EVO / DH-R EVO PRO
-    "TRP DHR EVO": { gbp: 240, eur: 270, usd: 300 },
-    // Tektro (budget)
-    "Tektro": { gbp: 80, eur: 90, usd: 100 },
-    // Generic 4-pot
-    "4-pot": { gbp: 150, eur: 170, usd: 190 },
-    "_default": { gbp: 200, eur: 230, usd: 250 },
+    // Magura MT5 (pair)
+    "Magura MT5": { gbp: 280, eur: 320, usd: 350 },
+    // Magura MT7 Pro (pair)
+    "Magura MT7 Pro": { gbp: 450, eur: 510, usd: 550 },
+    // TRP DHR EVO / DH-R EVO PRO (pair)
+    "TRP DHR EVO": { gbp: 370, eur: 420, usd: 460 },
+    // Tektro (budget pair)
+    "Tektro": { gbp: 120, eur: 140, usd: 150 },
+    // Generic 4-pot (pair)
+    "4-pot": { gbp: 250, eur: 290, usd: 310 },
+    // SRAM Maven Bronze (between Base and Silver)
+    "SRAM Maven Bronze": { gbp: 350, eur: 400, usd: 430 },
+    // SRAM Motive (2026 trail brake line) — estimated per tier
+    "SRAM Motive Ultimate": { gbp: 420, eur: 480, usd: 520 },
+    "SRAM Motive Silver": { gbp: 340, eur: 390, usd: 420 },
+    "SRAM Motive Bronze": { gbp: 260, eur: 300, usd: 320 },
+    // SRAM DB6 4-piston (pair)
+    "SRAM DB6": { gbp: 220, eur: 250, usd: 270 },
+    // Magura Louise (pair)
+    "Magura Louise": { gbp: 160, eur: 180, usd: 200 },
+    "_default": { gbp: 300, eur: 340, usd: 370 },
   },
 
   wheelset: {
-    // DT Swiss HXC 1500/1501 Carbon
-    "DT Swiss HXC 1500 carbon": { gbp: 1400, eur: 1600, usd: 1730 },
+    // DT Swiss HXC 1500/1501 Carbon — F $960 + R $1,197 = ~$2,157
+    "DT Swiss HXC 1500 carbon": { gbp: 1750, eur: 2000, usd: 2160 },
+    // DT Swiss HXC 1200 Carbon e-bike — high-end carbon, between 1500 and 1700
+    "DT Swiss HXC 1200 carbon": { gbp: 1400, eur: 1600, usd: 1730 },
     // DT Swiss HXC 1700
     "DT Swiss HXC 1700": { gbp: 750, eur: 860, usd: 930 },
     // DT Swiss HX1700 hybrid
     "DT Swiss HX1700": { gbp: 700, eur: 800, usd: 870 },
     // DT Swiss HX1500 hybrid
     "DT Swiss HX1500": { gbp: 900, eur: 1030, usd: 1110 },
-    // DT Swiss H1900 alloy
-    "DT Swiss H1900": { gbp: 450, eur: 510, usd: 560 },
+    // DT Swiss H1900 alloy — ~€310 inc VAT at bike-components
+    "DT Swiss H1900": { gbp: 320, eur: 360, usd: 400 },
     // DT Swiss H1700
     "DT Swiss H1700": { gbp: 600, eur: 690, usd: 750 },
     // DT Swiss E532 alloy
@@ -247,6 +273,14 @@ export const catalog: ComponentCatalog = {
     "Alloy": { gbp: 300, eur: 340, usd: 370 },
     // Generic/unspecified
     "Generic": { gbp: 300, eur: 340, usd: 370 },
+    // DT Swiss HX1900 hybrid (alloy, below HX1700)
+    "DT Swiss HX1900": { gbp: 450, eur: 520, usd: 560 },
+    // Newmen wheelsets
+    "Newmen Phase": { gbp: 1100, eur: 1260, usd: 1350 },
+    "Newmen Beskar": { gbp: 600, eur: 690, usd: 740 },
+    "Newmen Performance": { gbp: 380, eur: 440, usd: 470 },
+    // Nukeproof Neutron alloy
+    "Nukeproof Neutron": { gbp: 350, eur: 400, usd: 430 },
     "_default": { gbp: 400, eur: 460, usd: 500 },
   },
 
@@ -255,16 +289,16 @@ export const catalog: ComponentCatalog = {
     "RockShox Reverb AXS": { gbp: 480, eur: 550, usd: 600 },
     // RockShox Reverb V2
     "RockShox Reverb V2": { gbp: 250, eur: 290, usd: 310 },
-    // FOX Transfer Factory (Kashima)
-    "FOX Transfer Factory": { gbp: 350, eur: 400, usd: 430 },
+    // FOX Transfer Factory (Kashima) — $309-359 at Worldwide Cyclery
+    "FOX Transfer Factory": { gbp: 350, eur: 400, usd: 380 },
     // FOX Transfer (Performance)
-    "FOX Transfer": { gbp: 250, eur: 290, usd: 310 },
-    // FOX Transfer NEO Factory
-    "FOX Transfer NEO Factory": { gbp: 400, eur: 460, usd: 500 },
-    // FOX Transfer Neo
-    "FOX Transfer Neo": { gbp: 320, eur: 370, usd: 400 },
-    // OneUp V3
-    "OneUp V3": { gbp: 200, eur: 230, usd: 250 },
+    "FOX Transfer": { gbp: 280, eur: 320, usd: 310 },
+    // FOX Transfer NEO Factory (wireless electronic) — RRP ~£650-750
+    "FOX Transfer NEO Factory": { gbp: 680, eur: 780, usd: 840 },
+    // FOX Transfer Neo (wireless electronic) — RRP ~£500-600
+    "FOX Transfer Neo": { gbp: 530, eur: 600, usd: 650 },
+    // OneUp V3 — $270 MSRP
+    "OneUp V3": { gbp: 220, eur: 250, usd: 270 },
     // OneUp Dropper (older gen)
     "OneUp Dropper": { gbp: 180, eur: 210, usd: 230 },
     // OneUp (unspecified)
@@ -283,6 +317,8 @@ export const catalog: ComponentCatalog = {
     "Amflow Dropper": { gbp: 150, eur: 170, usd: 190 },
     // Generic/unspecified
     "Generic": { gbp: 120, eur: 140, usd: 150 },
+    // LIMOTEC L1 — ~€299
+    "Limotec": { gbp: 230, eur: 270, usd: 290 },
     "_default": { gbp: 150, eur: 170, usd: 190 },
   },
 };
@@ -357,6 +393,7 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "Configurable": "FOX Float X Factory",
     "n/a": "_skip",
     "n/a (hardtail)": "_skip",
+    "RockShox Vivid Air": "RockShox Vivid Air Select+",
   },
   drivetrain: {
     "SRAM XX Eagle AXS T-Type": "SRAM XX AXS",
@@ -414,6 +451,12 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "Shimano/SRAM mech": "SRAM mech",
     "Configurable (Shimano XT / SRAM T-Type)": "SRAM AXS",
     "Configurable": "SRAM AXS",
+    "SRAM X0 Eagle AXS": "SRAM X0 AXS",
+    "SRAM XX Eagle AXS": "SRAM XX AXS",
+    "SRAM GX Eagle AXS": "SRAM GX AXS",
+    "SRAM S100 Eagle": "SRAM mech",
+    "Shimano XT/Deore 1x12": "Shimano 12sp",
+    "Shimano Deore LinkGlide 11sp (CUES)": "Shimano CUES",
   },
   brakes: {
     "SRAM Maven Ultimate, 200mm": "SRAM Maven Ultimate",
@@ -456,6 +499,7 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "Magura/SRAM 4-pot": "SRAM Maven Base",
     "Configurable (Magura/SRAM/Shimano)": "SRAM Maven Silver",
     "Configurable": "SRAM Maven Silver",
+    "TRP EVO Pro": "TRP DHR EVO",
   },
   wheelset: {
     "DT Swiss HXC 1501 carbon + Maxxis Assegai/DHR II Doubledown": "DT Swiss HXC 1500 carbon",
@@ -498,6 +542,18 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "Alloy + Vee/Maxxis tires": "Alloy",
     "Alloy/DT Swiss + Maxxis": "DT Swiss alloy",
     "Configurable": "DT Swiss",
+    "DT Swiss HXC1700 carbon": "DT Swiss HXC 1700",
+    "DT Swiss HXC1500 carbon": "DT Swiss HXC 1500 carbon",
+    "DT Swiss FR 541 / Novatec": "Alloy",
+    "Newmen carbon": "Newmen Phase",
+    "Megamo 29 SL": "Megamo alloy",
+    "Megamo SL 30": "Megamo alloy",
+    "Shimano TC500": "Alloy",
+    "Raymon VR33": "Alloy",
+    "FSA NS": "Alloy",
+    "FSA Gradient": "Alloy",
+    "Contec Xeta": "Alloy",
+    "KLS Segador": "Alloy",
   },
   dropper: {
     "OneUp V3 31.6mm": "OneUp V3",
@@ -522,5 +578,10 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "Adjustable-travel dropper": "Generic",
     "TranzX Reverse": "TranzX Reverse",
     "Configurable": "OneUp V3",
+    "Canyon SP0070": "Generic",
+    "CUBE dropper": "Generic",
+    "Tranz-X": "TranzX Reverse",
+    "X-Fusion Manic": "Generic",
+    "8PINS": "Eightpins",
   },
 };

@@ -1,0 +1,30 @@
+{
+  "name": "avinox-list-site",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "postbuild": "node -e \"const f='dist/server/wrangler.json';const d=JSON.parse(require('fs').readFileSync(f));delete d.pages_build_output_dir;require('fs').writeFileSync(f,JSON.stringify(d))\"",
+    "deploy": "npm run build && wrangler deploy --config dist/server/wrangler.json",
+    "preview": "wrangler dev --config dist/server/wrangler.json"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^13.2.2",
+    "@astrojs/react": "^5.0.4",
+    "@tailwindcss/vite": "^4.2.4",
+    "astro": "^6.1.10",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "tailwindcss": "^4.2.4"
+  },
+  "overrides": {
+    "vite": "^7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.87.0"
+  }
+}

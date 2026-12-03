@@ -37,6 +37,24 @@ def slugify(brand, model, build):
     return slug
 
 
+IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif")
+IMAGE_HOST = "https://images.avinoxlist.com/"
+
+
+def is_image_url(url):
+    """True only for URLs that actually point at an image file.
+
+    The `photo` field is legacy and sometimes holds a manufacturer product-page
+    URL (the static index never renders it, so it goes unnoticed there). Seeding
+    one into `images` produces a broken <img> on every Astro page, so page URLs
+    are skipped and the card falls back to its no-image placeholder.
+    """
+    if not url:
+        return False
+    u = str(url).strip()
+    return u.startswith(IMAGE_HOST) or u.lower().split("?")[0].endswith(IMAGE_EXTENSIONS)
+
+
 def sql_literal(value):
     if value is None:
         return "NULL"
@@ -109,6 +127,13 @@ def build_sql(bikes):
             images = [bike["photo"]]
         if not images and bike.get("directImage"):
             images = [bike["directImage"]]
+
+        kept = [u for u in images if is_image_url(u)]
+        for skipped in [u for u in images if not is_image_url(u)]:
+            print(
+                f"  skip non-image for {bike['brand']} {bike['model']} {bike['build']}: {skipped}"
+            )
+        images = kept
 
         for j, url in enumerate(images):
             is_primary = 1 if j == 0 else 0
