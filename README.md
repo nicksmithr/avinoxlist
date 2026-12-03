@@ -13,26 +13,26 @@ Single-page comparison site for eMTBs running the DJI Avinox motor system.
 
 | File | Purpose |
 |---|---|
-| `build_with_photos.py` | The bike dataset (~84 rows). Edit here to add or correct bikes. |
-| `build_html.py` | The renderer. Holds `WEIGHT_OVERRIDES`, `PRICE_OVERRIDES`, `DIRECT_IMAGES`, and inline `bikes_data.append(...)` for variants not in the source dataset. |
-| `index.html` | Build output. Don't edit by hand — regenerate via `python build_html.py`. |
-| `deploy.sh` | One-shot: build + commit + push. |
-
-## Build
-
-```bash
-python build_html.py
-```
-
-That's it. Writes `index.html` to the repo root.
+| `index.html` | Source of truth for the bike data: the `const BIKES = [...]` / `const STATS = {...}` JSON. Edit it directly. |
+| `site/` | Astro site served at avinoxlist.com (Cloudflare Worker `avinoxlist`, reads the D1 database `avinoxlist-bikes`). |
+| `scripts/seed_d1_expanded.py` | Generates the D1 seed SQL from `index.html`. |
+| `build_with_photos.py`, `build_html.py` | Legacy generator for the old 88-bike page. **Don't run** — it overwrites `index.html` and drops every bike added since. |
 
 ## Deploy
 
+1. Edit bikes in the `BIKES` JSON in `index.html` (and update `STATS`).
+2. Upload any new photos to the R2 bucket `avinoxlist-images` (served at `https://images.avinoxlist.com/`) as `bikes/<sha1 of source URL>.<ext>`, and point the bike's `images` / `directImage` at that URL.
+3. Back up, then reseed D1 (the migration drops and recreates the tables, so run it together with the seed):
+
 ```bash
-./deploy.sh
+python3 scripts/seed_d1_expanded.py --index index.html --sql-out tmp/seed-expanded.sql
+cat cloudflare/d1/migrations/0001_expanded_schema.sql tmp/seed-expanded.sql > tmp/reseed-remote.sql
+cd site
+npx wrangler d1 export avinoxlist-bikes --remote --output ../tmp/d1-backup.sql
+npx wrangler d1 execute avinoxlist-bikes --remote --file ../tmp/reseed-remote.sql
 ```
 
-Builds, commits with a timestamped message, and pushes to `main`. Cloudflare Pages auto-deploys ~20 seconds later.
+4. Deploy the site: `cd site && npm run deploy`
 
 ## Cloudflare data stack (R2 + D1 + email Worker)
 
