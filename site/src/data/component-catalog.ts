@@ -76,6 +76,8 @@ export const catalog: ComponentCatalog = {
     "Öhlins RXF38": { gbp: 1200, eur: 1350, usd: 1450 },
     // SR Suntour (budget OE e-MTB fork)
     "SR Suntour": { gbp: 300, eur: 350, usd: 380 },
+    // Marzocchi Bomber Z1 (Air / Coil) — ~$680
+    "Marzocchi Bomber Z1": { gbp: 550, eur: 630, usd: 680 },
     // Generic/Configurable
     "_default": { gbp: 600, eur: 690, usd: 750 },
   },
@@ -131,6 +133,8 @@ export const catalog: ComponentCatalog = {
     "Öhlins TTX": { gbp: 700, eur: 800, usd: 870 },
     // SR Suntour EdgeX (budget OE)
     "SR Suntour": { gbp: 150, eur: 170, usd: 190 },
+    // Marzocchi Bomber Air — ~$370
+    "Marzocchi Bomber Air": { gbp: 300, eur: 345, usd: 370 },
     "_default": { gbp: 350, eur: 400, usd: 430 },
   },
 
@@ -217,6 +221,11 @@ export const catalog: ComponentCatalog = {
     "SRAM DB6": { gbp: 220, eur: 250, usd: 270 },
     // Magura Louise (pair)
     "Magura Louise": { gbp: 160, eur: 180, usd: 200 },
+    // TRP EVO e-MTB 4-piston tiers (pair)
+    "TRP EVO Comp": { gbp: 200, eur: 230, usd: 250 },
+    "TRP EVO Expert": { gbp: 280, eur: 320, usd: 350 },
+    // Shimano MT410 (budget 4-piston pair)
+    "Shimano MT410": { gbp: 110, eur: 125, usd: 135 },
     "_default": { gbp: 300, eur: 340, usd: 370 },
   },
 
@@ -281,6 +290,8 @@ export const catalog: ComponentCatalog = {
     "Newmen Performance": { gbp: 380, eur: 440, usd: 470 },
     // Nukeproof Neutron alloy
     "Nukeproof Neutron": { gbp: 350, eur: 400, usd: 430 },
+    // Hope Pro 5 hubs on Stan's Flow MK4 rims
+    "Hope Pro 5": { gbp: 550, eur: 630, usd: 680 },
     "_default": { gbp: 400, eur: 460, usd: 500 },
   },
 
@@ -554,6 +565,8 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "FSA Gradient": "Alloy",
     "Contec Xeta": "Alloy",
     "KLS Segador": "Alloy",
+    "WTB": "Alloy",
+    "DT Swiss EXC 1500 carbon (I9 Triad carbon in US)": "DT Swiss HXC 1500 carbon",
   },
   dropper: {
     "OneUp V3 31.6mm": "OneUp V3",
@@ -583,5 +596,6 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "Tranz-X": "TranzX Reverse",
     "X-Fusion Manic": "Generic",
     "8PINS": "Eightpins",
+    "TranzX": "TranzX Reverse",
   },
 };
