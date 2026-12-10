@@ -135,6 +135,8 @@ export const catalog: ComponentCatalog = {
     "SR Suntour": { gbp: 150, eur: 170, usd: 190 },
     // Marzocchi Bomber Air — ~$370
     "Marzocchi Bomber Air": { gbp: 300, eur: 345, usd: 370 },
+    // FOX DHX Performance coil — ~$500
+    "FOX DHX Performance": { gbp: 400, eur: 460, usd: 500 },
     "_default": { gbp: 350, eur: 400, usd: 430 },
   },
 
@@ -292,6 +294,9 @@ export const catalog: ComponentCatalog = {
     "Nukeproof Neutron": { gbp: 350, eur: 400, usd: 430 },
     // Hope Pro 5 hubs on Stan's Flow MK4 rims
     "Hope Pro 5": { gbp: 550, eur: 630, usd: 680 },
+    // OQUO Mountain Control MC32 (Orbea house brand)
+    "OQUO MC32 LTD": { gbp: 1000, eur: 1150, usd: 1250 },
+    "OQUO MC32 Team": { gbp: 450, eur: 520, usd: 560 },
     "_default": { gbp: 400, eur: 460, usd: 500 },
   },
 
@@ -330,6 +335,8 @@ export const catalog: ComponentCatalog = {
     "Generic": { gbp: 120, eur: 140, usd: 150 },
     // LIMOTEC L1 — ~€299
     "Limotec": { gbp: 230, eur: 270, usd: 290 },
+    // OC Mountain Control (Orbea house brand)
+    "OC Mountain Control": { gbp: 150, eur: 170, usd: 190 },
     "_default": { gbp: 150, eur: 170, usd: 190 },
   },
 };
@@ -375,6 +382,9 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "FOX/RockShox Performance": "FOX 38 Performance",
     "Configurable (typ. FOX 38 / RockShox ZEB)": "FOX 38 Factory",
     "Configurable": "FOX 38 Factory",
+    "Fox Factory 38": "FOX 38 Factory",
+    "Fox Factory 36": "FOX 36 Factory",
+    "Fox 38 Performance": "FOX 38 Performance",
   },
   shock: {
     "FOX Float X Factory MY27, 210x55, LSC & LSR adjust": "FOX Float X Factory",
@@ -405,6 +415,7 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "n/a": "_skip",
     "n/a (hardtail)": "_skip",
     "RockShox Vivid Air": "RockShox Vivid Air Select+",
+    "Fox Float X Performance": "FOX Float X Performance",
   },
   drivetrain: {
     "SRAM XX Eagle AXS T-Type": "SRAM XX AXS",
@@ -468,6 +479,9 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "SRAM S100 Eagle": "SRAM mech",
     "Shimano XT/Deore 1x12": "Shimano 12sp",
     "Shimano Deore LinkGlide 11sp (CUES)": "Shimano CUES",
+    "SRAM GX Eagle mech T-Type": "SRAM mech",
+    "SRAM S1000 mech T-Type": "SRAM mech",
+    "SRAM S1000 Eagle Transmission AXS 1x12 (hardwired)": "SRAM S1000 AXS",
   },
   brakes: {
     "SRAM Maven Ultimate, 200mm": "SRAM Maven Ultimate",
@@ -567,6 +581,9 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "KLS Segador": "Alloy",
     "WTB": "Alloy",
     "DT Swiss EXC 1500 carbon (I9 Triad carbon in US)": "DT Swiss HXC 1500 carbon",
+    "OQUO MC32 LTD Power LTD carbon": "OQUO MC32 LTD",
+    "OQUO MC32 Power Team alloy": "OQUO MC32 Team",
+    "Race Face Arc30": "Alloy",
   },
   dropper: {
     "OneUp V3 31.6mm": "OneUp V3",
@@ -597,5 +614,6 @@ export const aliases: Record<ComponentCategory, Record<string, string>> = {
     "X-Fusion Manic": "Generic",
     "8PINS": "Eightpins",
     "TranzX": "TranzX Reverse",
+    "YT Postman": "Generic",
   },
 };
